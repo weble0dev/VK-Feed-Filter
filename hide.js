@@ -6,6 +6,7 @@ let settings = {
   enabled: true,
   hideVideos: true,
   hideUsers: false,
+  showScrollTop: true,
   blockedGroups: [],
   keywords: []
 };
@@ -239,6 +240,82 @@ function injectBlockButton(postContainer) {
   headerActions.insertBefore(btn, menuWrapper);
 }
 
+let scrollTopBtn = null;
+
+function ensureScrollTopButton() {
+  if (!scrollTopBtn) {
+    scrollTopBtn = document.createElement('button');
+    scrollTopBtn.type = 'button';
+    scrollTopBtn.id = 'vk-ext-scroll-top-btn';
+    scrollTopBtn.title = 'Вернуться наверх';
+    scrollTopBtn.innerHTML = '↑ Наверх';
+
+    Object.assign(scrollTopBtn.style, {
+      position: 'fixed',
+      right: '24px',
+      bottom: '72px',
+      zIndex: '9999',
+      padding: '10px 14px',
+      borderRadius: '12px',
+      border: '1px solid rgba(128, 128, 128, 0.35)',
+      background: 'rgba(34, 34, 34, 0.88)',
+      color: '#ffffff',
+      fontSize: '13px',
+      fontWeight: '600',
+      cursor: 'pointer',
+      boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
+      backdropFilter: 'blur(6px)',
+      opacity: '0',
+      pointerEvents: 'none',
+      transform: 'translateY(10px)',
+      transition: 'opacity 0.2s ease, transform 0.2s ease, background 0.15s ease'
+    });
+
+    scrollTopBtn.addEventListener('mouseenter', () => {
+      scrollTopBtn.style.background = 'rgba(74, 144, 226, 0.95)';
+    });
+
+    scrollTopBtn.addEventListener('mouseleave', () => {
+      scrollTopBtn.style.background = 'rgba(34, 34, 34, 0.88)';
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // На случай, если в конкретном разделе ВК скроллится внутренний контейнер
+      document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+      document.body.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    (document.body || document.documentElement).appendChild(scrollTopBtn);
+  }
+
+  updateScrollTopButtonState();
+}
+
+function updateScrollTopButtonState() {
+  if (!scrollTopBtn) return;
+
+  if (!settings.showScrollTop) {
+    scrollTopBtn.style.display = 'none';
+    return;
+  }
+
+  scrollTopBtn.style.display = 'block';
+  const scrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+
+  if (scrollY > 450) {
+    scrollTopBtn.style.opacity = '1';
+    scrollTopBtn.style.pointerEvents = 'auto';
+    scrollTopBtn.style.transform = 'translateY(0)';
+  } else {
+    scrollTopBtn.style.opacity = '0';
+    scrollTopBtn.style.pointerEvents = 'none';
+    scrollTopBtn.style.transform = 'translateY(10px)';
+  }
+}
+
+window.addEventListener('scroll', updateScrollTopButtonState, { passive: true });
+
 function updatePostsVisibility() {
   const posts = document.querySelectorAll(
     'article > div[data-post-id], article > div[data-post-track-code]'
@@ -264,13 +341,29 @@ function updatePostsVisibility() {
 }
 
 chrome.storage.local.get(
-  { enabled: true, hideVideos: true, hideUsers: false, blockedGroups: [], keywords: [] },
+  { enabled: true, hideVideos: true, hideUsers: false, showScrollTop: true, blockedGroups: [], keywords: [] },
   (data) => {
     settings = data;
     rebuildMatchers();
     updatePostsVisibility();
+    ensureScrollTopButton();
   }
 );
+
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.enabled) settings.enabled = changes.enabled.newValue;
+  if (changes.hideVideos) settings.hideVideos = changes.hideVideos.newValue;
+  if (changes.hideUsers) settings.hideUsers = changes.hideUsers.newValue;
+  if (changes.showScrollTop) {
+    settings.showScrollTop = changes.showScrollTop.newValue;
+    updateScrollTopButtonState();
+  }
+  if (changes.blockedGroups) settings.blockedGroups = changes.blockedGroups.newValue;
+  if (changes.keywords) settings.keywords = changes.keywords.newValue;
+
+  rebuildMatchers();
+  updatePostsVisibility();
+});
 
 chrome.storage.onChanged.addListener((changes) => {
   if (changes.enabled) settings.enabled = changes.enabled.newValue;
