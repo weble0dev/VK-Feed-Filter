@@ -14,6 +14,7 @@ let blockedSet = new Set();
 let normalizedGroups = [];
 let normalizedKeywords = [];
 let settingsVersion = 0;
+let cachedMyUserId = null;
 
 function normalizeText(str) {
   return str
@@ -21,6 +22,38 @@ function normalizeText(str) {
     .replace(/\s+/g, ' ')
     .trim()
     .toLocaleLowerCase();
+}
+
+// Определяем ID текущего авторизованного пользователя по ссылке «Моя страница» в левом меню ВК
+function getMyUserId() {
+  if (cachedMyUserId) return cachedMyUserId;
+
+  const myProfileLink = document.querySelector('#l_pr a[href]');
+  if (myProfileLink) {
+    const href = myProfileLink.getAttribute('href') || '';
+    const match = href.match(/^\/id(\d+)/);
+    if (match) {
+      cachedMyUserId = match[1];
+      return cachedMyUserId;
+    }
+  }
+  return null;
+}
+
+function isFriendOrSubscribed(postContainer) {
+  // Проверяем, есть ли в шапке поста кнопка «Подписаться» или «Добавить в друзья»
+  const subscribeBtn = postContainer.querySelector('[data-post-action="subscribe"]');
+  if (subscribeBtn) return false;
+
+  const headerButtons = postContainer.querySelectorAll('button');
+  for (let i = 0; i < headerButtons.length; i++) {
+    const text = normalizeText(headerButtons[i].textContent);
+    if (text === 'подписаться' || text === 'добавить в друзья') {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 function rebuildMatchers() {
@@ -86,10 +119,25 @@ function shouldHidePost(postContainer) {
     }
   }
 
-  // 1.5. Проверка: пост от личной страницы (положительный owner_id без минуса)
+    // 1.5. Проверка: пост от личной страницы (положительный owner_id без минуса)
   if (settings.hideUsers) {
     const postId = postContainer.getAttribute('data-post-id') || '';
-    if (/^\d+_/.test(postId)) {
+    const userMatch = postId.match(/^(\d+)_/);
+
+    if (userMatch) {
+      const authorId = userMatch[1];
+      const myId = getMyUserId();
+
+      // Оставляем свои собственные посты
+      if (myId && authorId === myId) {
+        return false;
+      }
+
+      // Оставляем посты друзей (у которых нет кнопки «Подписаться» в шапке)
+      if (isFriendOrSubscribed(postContainer)) {
+        return false;
+      }
+
       return true;
     }
   }
