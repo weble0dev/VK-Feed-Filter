@@ -10,6 +10,7 @@ const keywordsList = document.getElementById('keywordsList');
 const keywordsCountEl = document.getElementById('keywordsCount');
 const countEl = document.getElementById('count');
 const hideUsersToggle = document.getElementById('hideUsers');
+const showScrollTopToggle = document.getElementById('showScrollTop');
 
 const BATCH_SIZE = 30;
 
@@ -150,12 +151,17 @@ keywordInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') handleAddKeyword();
 });
 
+showScrollTopToggle.addEventListener('change', () => {
+  chrome.storage.local.set({ showScrollTop: showScrollTopToggle.checked });
+});
+
 chrome.storage.local.get(
-  { enabled: true, hideVideos: true, hideUsers: false, blockedGroups: [], keywords: [] },
+  { enabled: true, hideVideos: true, hideUsers: false, showScrollTop: true, blockedGroups: [], keywords: [] },
   (data) => {
     toggle.checked = data.enabled;
     hideVideosToggle.checked = data.hideVideos;
     hideUsersToggle.checked = data.hideUsers;
+    showScrollTopToggle.checked = data.showScrollTop;
     groupsManager.setItems(data.blockedGroups);
     keywordsManager.setItems(data.keywords);
   }
