@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 295px;
+      padding: 14px;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #1e1e1e;
+      color: #f0f0f0;
+    }
+    h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .section {
+      border-top: 1px solid #333;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #aaaaaa;
+      margin-bottom: 8px;
+    }
+    .badge {
+      background: #2b2b2b;
+      padding: 1px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #ccc;
+    }
+    .input-group {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #2b2b2b;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #4a90e2;
+    }
+    button.add-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: #4a90e2;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.add-btn:hover {
+      background: #357abd;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+      max-height: 115px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2d2d2d;
+      border: 1px solid #444;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .tag button {
+      background: none;
+      border: none;
+      color: #ff6b6b;
+      cursor: pointer;
+      padding: 0;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .counter {
+      font-size: 13px;
+      color: #aaaaaa;
+    }
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    .tag span:first-child {
+      max-width: 215px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+}
+
+  </style>
+</head>
+<body>
+  <h3>VK Feed Filter</h3>
+  
+  <div class="row">
+    <label for="toggle">Включить фильтр</label>
+    <input type="checkbox" id="toggle" checked>
+  </div>
+
+  <div class="row">
+    <label for="hideVideos">Скрывать видео и клипы</label>
+    <input type="checkbox" id="hideVideos" checked>
+  </div>
+
+  <div class="row">
+    <label for="hideUsers">Скрывать посты от людей</label>
+    <input type="checkbox" id="hideUsers">
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span>Чёрный список групп:</span>
+      <span class="badge" id="groupsCount">0</span>
+    </div>
+    <div class="input-group">
+      <input type="text" id="groupInput" placeholder="Ссылка или название группы...">
+      <button class="add-btn" id="addGroupBtn">+</button>
+    </div>
+    <div class="tags" id="groupsList"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <span>Стоп-слова в тексте:</span>
+      <span class="badge" id="keywordsCount">0</span>
+    </div>
+    <div class="input-group">
+      <input type="text" id="keywordInput" placeholder="Ключевое слово...">
+      <button class="add-btn" id="addKeywordBtn">+</button>
+    </div>
+    <div class="tags" id="keywordsList"></div>
+  </div>
+
+  <div class="section counter">
+    Скрыто на странице: <strong id="count">0</strong>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
